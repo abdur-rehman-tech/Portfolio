@@ -6,5 +6,11 @@
   "assets": {
     "directory": "./.output/public",
     "not_found_handling": "404-page"
-  }
+  },
+  // Wrangler runs this before deploy, so .output/public exists even if the dashboard build command is empty.
+  "build": {
+    "command": "npm run generate"
+  },
+  // Required by `wrangler preview` (the non-production deploy command for PR branches).
+  "previews": {}
 }

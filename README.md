@@ -2,7 +2,7 @@
 
 Single-page portfolio for Abdur Rehman (Islamabad), founder of [ARTechOps](https://artechops.com).
 Nuxt 4 + TypeScript, GSAP + ScrollTrigger, Lenis smooth scroll, a cursor reveal in the hero.
-Static output, ready for Cloudflare Pages.
+Static output, deployed on Cloudflare Workers static assets.
 
 Palette: Ink `#0e1116`, Bone `#ebe8e0`, Signal Orange `#ff5a1f` (loud colour only for buttons,
 highlights and hover states). Type: Mona Sans (condensed, 900) and Bodoni Moda (accent serif).
@@ -16,11 +16,21 @@ npm run dev        # http://localhost:3000
 npm run generate   # static site in .output/public
 ```
 
-### Cloudflare Pages
+### Cloudflare Workers (static assets)
 
-- Build command: `npm run generate`
-- Output directory: `.output/public`
-- Environment: `NODE_VERSION=20` (or newer)
+Deployed as a Worker that serves the prerendered site. `wrangler.jsonc` points the assets at
+`.output/public`, adds a `previews` block for PR previews, and runs `npm run generate` as a custom
+build before deploying.
+
+Workers Builds settings:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run generate` |
+| Deploy command | `npx wrangler deploy` |
+| Non-production branch deploy command | `npx wrangler versions upload` (or `npx wrangler preview`, which needs the `previews` block) |
+| Output directory | `.output/public` (set in `wrangler.jsonc`) |
+| Environment variable | `NODE_VERSION=20` (or newer) |
 
 ## Images
 
