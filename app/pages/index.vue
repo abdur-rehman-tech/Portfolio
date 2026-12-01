@@ -1,96 +1,82 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { useWindowScroll } from '@vueuse/core'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { ref } from 'vue'
 
-const { y } = useWindowScroll()
-const showBackToTop = ref(false)
+const page = ref<HTMLElement | null>(null)
+const theme = useState<'bone' | 'ink' | 'orange'>('nav-theme', () => 'bone')
 
-watch(y, (val) => {
-  showBackToTop.value = val > 400
+useScrollFx(page, (mm, el) => {
+  // Nav colour follows the surface actually under the bar (handles nested
+  // surfaces like the ink footer panel inside the orange footer).
+  let queued = false
+  const sample = () => {
+    queued = false
+    // Sample where the nav's own controls sit (logo, then menu button)
+    const points = ['.nav .logo', '.nav .menu-btn']
+      .map(sel => document.querySelector(sel)?.getBoundingClientRect())
+      .filter((r): r is DOMRect => !!r)
+      .map(r => [r.left + r.width / 2, r.top + r.height / 2] as const)
+    for (const [x, y] of points) {
+      const hit = document.elementsFromPoint(x, y)
+        .find(n => !n.closest('.nav, .menu, .tab, .cursor'))
+      const surface = hit?.closest<HTMLElement>('[data-theme]')
+      if (surface) {
+        theme.value = (surface.dataset.theme as 'bone' | 'ink' | 'orange') ?? 'bone'
+        return
+      }
+    }
+  }
+  const onScroll = () => {
+    if (queued) return
+    queued = true
+    requestAnimationFrame(sample)
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll, { passive: true })
+  sample()
+  mm.add('all', () => () => {
+    window.removeEventListener('scroll', onScroll)
+    window.removeEventListener('resize', onScroll)
+  })
+
+  // Generic scroll reveal: eased translateY + opacity
+  mm.add(MQ.motion, () => {
+    const targets = gsap.utils.toArray<HTMLElement>(el.querySelectorAll('[data-reveal]'))
+    gsap.set(targets, { y: 56, opacity: 0 })
+    ScrollTrigger.batch(targets, {
+      start: 'top 88%',
+      once: true,
+      onEnter: (batch) => gsap.to(batch, { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: 0.08, overwrite: true }),
+    })
+  })
+
+  // Recalculate pins once fonts and images have settled
+  const refresh = () => ScrollTrigger.refresh()
+  document.fonts?.ready.then(refresh)
+  window.addEventListener('load', refresh, { once: true })
 })
-
-function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
 </script>
 
 <template>
-  <div>
-    <!-- Loading screen -->
-    <PageLoader />
+  <div ref="page">
+    <SiteNav />
+    <AsteriskTab />
+    <CustomCursor />
 
-    <!-- Header -->
-    <AppHeader />
-
-    <!-- Main content -->
-    <main id="main-content">
+    <main id="main">
       <HeroSection />
-      <AboutSection />
-      <ExperienceSection />
-      <SkillsSection />
-      <ProjectsSection />
-      <EducationSection />
-      <CertificationsSection />
-      <ContactSection />
+      <MessageSection />
+      <StatementSection />
+      <ScatterSection />
+      <TrackSection />
+      <WorkHoursSection />
+      <HallOfFameSection />
+      <BuildsSection />
+      <ArtechopsSection />
+      <StackSection />
     </main>
 
-    <!-- Footer -->
-    <AppFooter />
-
-    <!-- Back to top button -->
-    <Transition name="back-top">
-      <button
-        v-if="showBackToTop"
-        id="back-to-top"
-        class="back-to-top"
-        aria-label="Scroll back to top"
-        @click="scrollToTop"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m18 15-6-6-6 6"/>
-        </svg>
-      </button>
-    </Transition>
+    <SiteFooter />
   </div>
 </template>
-
-<style>
-/* ===== BACK TO TOP ===== */
-.back-to-top {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  z-index: 200;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(10, 22, 40, 0.9);
-  border: 1.5px solid rgba(56, 189, 248, 0.35);
-  color: var(--blue-electric);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  backdrop-filter: blur(12px);
-  transition: all 0.25s ease;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-
-.back-to-top:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: var(--blue-electric);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 189, 248, 0.2);
-}
-
-.back-top-enter-active,
-.back-top-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.back-top-enter-from,
-.back-top-leave-to {
-  opacity: 0;
-  transform: translateY(12px);
-}
-</style>
