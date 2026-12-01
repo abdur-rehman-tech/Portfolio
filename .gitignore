@@ -22,3 +22,7 @@ logs
 .env
 .env.*
 !.env.example
+
+# Optional hero helmet layer: built from an unlicensed, watermarked stock image.
+# Kept local only; the hero falls back to the clean portrait when it is missing.
+app/assets/hero/hero-helmet.*

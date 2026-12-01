@@ -1,0 +1,16 @@
+// Cloudflare Workers static assets deploy for the prerendered Nuxt site.
+// Build: `npm run generate` writes the site to .output/public (nitro preset "static").
+{
+  "name": "portfolio",
+  "compatibility_date": "2025-07-15",
+  "assets": {
+    "directory": "./.output/public",
+    "not_found_handling": "404-page"
+  },
+  // Wrangler runs this before deploy, so .output/public exists even if the dashboard build command is empty.
+  "build": {
+    "command": "npm run generate"
+  },
+  // Required by `wrangler preview` (the non-production deploy command for PR branches).
+  "previews": {}
+}

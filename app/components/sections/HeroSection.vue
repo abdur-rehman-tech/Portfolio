@@ -1,567 +1,212 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { gsap } from 'gsap'
+import { ref } from 'vue'
 
-const terminalLines = [
-  'trivy image --severity HIGH,CRITICAL myapp:latest',
-  'sonarqube-scanner -Dsonar.projectKey=myapp',
-  'kubectl apply -f k8s/deployments/ --namespace=prod',
-  'terraform plan -var-file=prod.tfvars -out=tfplan',
-  'ansible-playbook -i inventory/prod site.yml --check',
-  'cosign sign --key cosign.key myrepo/myapp:v1.2.3',
-  'argocd app sync myapp --prune --force',
-  'helm upgrade --install myapp charts/myapp -n prod',
-]
+const root = ref<HTMLElement | null>(null)
+const first = 'ABDUR'.split('')
+const last = 'REHMAN'.split('')
 
-const badges = [
-  { label: 'AWS', color: '#ff9900' },
-  { label: 'Kubernetes', color: '#326ce5' },
-  { label: 'Terraform', color: '#7b42bc' },
-  { label: 'Docker', color: '#2496ed' },
-  { label: 'DevSecOps', color: '#38bdf8' },
-  { label: 'Linux', color: '#fcc624' },
-]
+useScrollFx(root, (mm, el) => {
+  // Intro timeline (load)
+  mm.add(MQ.motion, () => {
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 })
+    tl.from(el.querySelectorAll('.mast .ch'), { yPercent: 110, duration: 1.3, stagger: 0.04 })
+      .from(el.querySelector('.hero-portrait'), { yPercent: 14, opacity: 0, duration: 1.5 }, 0.15)
+      .from(el.querySelectorAll('.hero-meta > *'), { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.6)
 
-const visible = ref(false)
+    // Scroll-out: portrait sinks, masthead drifts apart
+    gsap.timeline({
+      scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true },
+    })
+      .to(el.querySelector('.mast-first'), { xPercent: -14, ease: 'none' }, 0)
+      .to(el.querySelector('.mast-last'), { xPercent: 14, ease: 'none' }, 0)
+      .to(el.querySelector('.hero-portrait'), { yPercent: 12, scale: 0.96, ease: 'none' }, 0)
+  })
 
-onMounted(() => {
-  setTimeout(() => { visible.value = true }, 100)
+  // Background blobs follow the cursor at different depths
+  mm.add(`${MQ.motion} and ${MQ.fine}`, () => {
+    const blobs = gsap.utils.toArray<HTMLElement>(el.querySelectorAll('.bg-blob'))
+    const movers = blobs.map((b, i) => ({
+      x: gsap.quickTo(b, 'x', { duration: 1.6 + i * 0.4, ease: 'power3' }),
+      y: gsap.quickTo(b, 'y', { duration: 1.6 + i * 0.4, ease: 'power3' }),
+      depth: [60, -90, 40][i] ?? 40,
+    }))
+    const onMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5
+      const ny = e.clientY / window.innerHeight - 0.5
+      movers.forEach(m => { m.x(nx * m.depth); m.y(ny * m.depth) })
+    }
+    el.addEventListener('pointermove', onMove, { passive: true })
+    return () => el.removeEventListener('pointermove', onMove)
+  })
 })
 </script>
 
 <template>
-  <section id="hero" class="hero-section">
-    <!-- Grid background -->
-    <div class="bg-grid" aria-hidden="true" />
+  <section id="top" ref="root" class="section hero" data-theme="bone" aria-labelledby="hero-title">
+    <TopoLines :seed="3" />
 
-    <!-- Ambient glows -->
-    <div class="ambient-orb ambient-orb-blue hero-orb-1" aria-hidden="true" />
-    <div class="ambient-orb ambient-orb-cyan hero-orb-2" aria-hidden="true" />
-    <div class="ambient-orb ambient-orb-violet hero-orb-3" aria-hidden="true" />
-
-    <div class="container hero-container">
-      <!-- LEFT COLUMN: Text content -->
-      <div class="hero-content" :class="{ 'hero-visible': visible }">
-        <div class="hero-eyebrow text-mono">
-          <span class="eyebrow-dot" aria-hidden="true" />
-          <span>DevSecOps Engineer</span>
-          <span class="eyebrow-location">📍 Islamabad, Pakistan</span>
-        </div>
-
-        <h1 class="hero-title">
-          <span class="title-greeting">Hi, I'm</span>
-          <span class="title-name gradient-text">Abdur Rehman.</span>
-        </h1>
-
-        <p class="hero-headline">
-          Building <em>secure</em>, automated, and scalable<br class="desktop-br" />
-          infrastructure for the modern cloud.
-        </p>
-
-        <!-- Value proposition chips -->
-        <div class="hero-value-props">
-          <span class="value-chip">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Secure
-          </span>
-          <span class="value-chip">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-            Automate
-          </span>
-          <span class="value-chip">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Deploy
-          </span>
-        </div>
-
-        <!-- Skill badges -->
-        <div class="hero-badges">
-          <span
-            v-for="badge in badges"
-            :key="badge.label"
-            class="hero-badge"
-            :style="`--badge-color: ${badge.color}`"
-          >
-            <span class="badge-dot" :style="`background: ${badge.color}`" />
-            {{ badge.label }}
-          </span>
-        </div>
-
-        <!-- CTA buttons -->
-        <div class="hero-ctas">
-          <a href="#contact" class="btn btn-primary" @click.prevent="$el.querySelector('#contact') || document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' })">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            Get in Touch
-          </a>
-          <a href="/Abdur_Rehman_CV.pdf" class="btn btn-outline" download="Abdur_Rehman_CV.pdf">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            Download CV
-          </a>
-        </div>
-
-        <!-- Animated terminal -->
-        <AnimatedTerminal :lines="terminalLines" class="hero-terminal" />
-      </div>
-
-      <!-- RIGHT COLUMN: Portrait + orbitals -->
-      <div class="hero-portrait-wrap" :class="{ 'hero-visible': visible }">
-        <div class="portrait-container">
-          <!-- Outer orbital ring -->
-          <div class="orbital-ring ring-1" aria-hidden="true">
-            <span class="orbital-dot dot-blue" />
-          </div>
-          <!-- Middle ring -->
-          <div class="orbital-ring ring-2" aria-hidden="true">
-            <span class="orbital-dot dot-cyan" />
-          </div>
-          <!-- Inner ring -->
-          <div class="orbital-ring ring-3" aria-hidden="true">
-            <span class="orbital-dot dot-violet" />
-          </div>
-
-          <!-- Portrait image -->
-          <div class="portrait-frame portrait-float">
-            <img
-              src="/images/profile.png"
-              alt="Abdur Rehman — DevSecOps Engineer"
-              class="portrait-img"
-              width="320"
-              height="380"
-              loading="eager"
-            />
-          </div>
-
-          <!-- Floating tech badges around portrait -->
-          <div class="float-badge float-badge-tl" aria-hidden="true">
-            <span class="float-badge-icon">🔒</span>
-            <span>Security</span>
-          </div>
-          <div class="float-badge float-badge-tr" aria-hidden="true">
-            <span class="float-badge-icon">☁️</span>
-            <span>Cloud</span>
-          </div>
-          <div class="float-badge float-badge-br" aria-hidden="true">
-            <span class="float-badge-icon">⚙️</span>
-            <span>DevOps</span>
-          </div>
-        </div>
-      </div>
+    <!-- Grey organic shapes that react to the cursor -->
+    <div class="bg-blobs" aria-hidden="true">
+      <svg class="bg-blob b1" viewBox="0 0 200 200"><path d="M43.5-62.6C55.8-52.3 64.1-38.2 69.5-22.5 74.9-6.9 77.3 10.2 71.2 23.8 65.1 37.4 50.5 47.5 35.3 56.5 20.1 65.5 4.3 73.5-11.6 72.4-27.5 71.2-43.5 60.9-56.3 47.6-69.1 34.3-78.7 18-79.4 1.3-80.1-15.4-71.9-32.5-59.6-43.3-47.3-54.1-30.9-58.6-15.9-66.6-.9-74.6 12.7-86.2 25.5-83.6 31.2-82.4 37.3-71.4 43.5-62.6Z" transform="translate(100 100)" /></svg>
+      <svg class="bg-blob b2" viewBox="0 0 200 200"><path d="M38.7-55.6C50.2-44.4 59.5-33.2 65.6-19.8 71.7-6.4 74.6 9.2 69.6 22.1 64.6 35 51.7 45.2 37.9 54.6 24.1 64 9.4 72.6-6.5 75.8-22.4 79-39.5 76.8-51.1 67.1-62.7 57.4-68.8 40.2-72.1 23.4-75.4 6.6-75.9-9.8-69.7-23.1-63.5-36.4-50.6-46.6-37.4-57.4-24.2-68.2-12.1-79.6.6-80.4 13.3-81.2 27.2-66.8 38.7-55.6Z" transform="translate(100 100)" /></svg>
+      <svg class="bg-blob b3" viewBox="0 0 200 200"><path d="M47.4-63.3C59.6-55.1 66.7-39.3 70.4-23.4 74.1-7.5 74.4 8.4 68.8 21.8 63.2 35.2 51.6 46 38.5 55.6 25.4 65.2 10.7 73.6-4.8 76.2-20.3 78.8-36.6 75.6-48.5 66.3-60.4 57-67.9 41.6-71.7 25.9-75.5 10.2-75.6-5.8-70.3-19.6-65-33.4-54.3-45-41.8-53.1-29.3-61.2-14.6-65.8 1.1-67.3 16.8-68.8 35.2-71.5 47.4-63.3Z" transform="translate(100 100)" /></svg>
     </div>
 
-    <!-- Bottom scroll indicator -->
-    <div class="scroll-indicator" aria-hidden="true">
-      <div class="scroll-line" />
-      <span class="text-mono">scroll</span>
+    <!-- Masthead: ABDUR sits in front of the portrait, REHMAN behind it -->
+    <h1 id="hero-title" class="mast">
+      <span class="mast-first t-serif" aria-hidden="true"><span v-for="(c, i) in first" :key="i" class="ch-wrap"><span class="ch">{{ c }}</span></span></span>
+      <span class="mast-last t-sans" aria-hidden="true"><span v-for="(c, i) in last" :key="i" class="ch-wrap"><span class="ch">{{ c }}</span></span></span>
+      <span class="sr-only">Abdur Rehman, DevOps and DevSecOps Engineer in Islamabad, founder of ARTechOps</span>
+    </h1>
+
+    <HeroPortrait class="hero-portrait" />
+
+    <div class="hero-meta">
+      <p class="ticket">
+        <span class="ticket-k t-label">Now at</span>
+        <span class="ticket-sep" aria-hidden="true">—</span>
+        <span class="ticket-v t-sans">AIIT Solutions</span>
+        <span class="ticket-sep" aria-hidden="true">—</span>
+        <span class="ticket-k t-label">Islamabad</span>
+      </p>
+      <p class="tagline t-label">DevSecOps Engineer · Founder, ARTechOps</p>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* ===== HERO SECTION ===== */
-.hero-section {
-  min-height: 100vh;
+.hero {
+  min-height: 100svh;
   display: flex;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  padding: 100px 0 80px;
-}
-
-/* Ambient orbs */
-.hero-orb-1 {
-  width: 600px;
-  height: 600px;
-  top: -200px;
-  right: -100px;
-  opacity: 0.12;
-}
-
-.hero-orb-2 {
-  width: 400px;
-  height: 400px;
-  bottom: -100px;
-  left: -50px;
-  opacity: 0.08;
-}
-
-.hero-orb-3 {
-  width: 300px;
-  height: 300px;
-  top: 50%;
-  left: 30%;
-  opacity: 0.05;
-}
-
-/* ===== CONTAINER ===== */
-.hero-container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  align-items: center;
-  position: relative;
-  z-index: 1;
-}
-
-/* ===== ANIMATIONS ===== */
-.hero-content {
-  opacity: 0;
-  transform: translateX(-30px);
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero-portrait-wrap {
-  opacity: 0;
-  transform: translateX(30px);
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s,
-              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
-}
-
-.hero-content.hero-visible,
-.hero-portrait-wrap.hero-visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-/* ===== EYEBROW ===== */
-.hero-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--blue-electric);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
-
-.eyebrow-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--blue-electric);
-  flex-shrink: 0;
-  animation: pulse-ring 2s ease-in-out infinite;
-  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
-}
-
-.eyebrow-location {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  border-left: 1px solid var(--border);
-  padding-left: 10px;
-  letter-spacing: 0.05em;
-}
-
-/* ===== TITLE ===== */
-.hero-title {
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  margin-bottom: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.title-greeting {
-  color: var(--text-secondary);
-  font-weight: 500;
-  font-size: 0.5em;
-  letter-spacing: 0.02em;
-}
-
-/* ===== HEADLINE ===== */
-.hero-headline {
-  font-size: clamp(1rem, 2vw, 1.2rem);
-  color: var(--text-secondary);
-  line-height: 1.65;
-  margin-bottom: 28px;
-  max-width: 480px;
-}
-
-.hero-headline em {
-  color: var(--blue-electric);
-  font-style: normal;
-  font-weight: 600;
-}
-
-.desktop-br { display: none; }
-@media (min-width: 1024px) { .desktop-br { display: inline; } }
-
-/* ===== VALUE PROPS ===== */
-.hero-value-props {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-
-.value-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: 100px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  color: var(--blue-electric);
-  transition: all 0.2s ease;
-}
-
-.value-chip:hover {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: rgba(56, 189, 248, 0.4);
-}
-
-/* ===== SKILL BADGES ===== */
-.hero-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 32px;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-secondary);
-  transition: all 0.2s ease;
-}
-
-.hero-badge:hover {
-  background: rgba(var(--badge-color), 0.1);
-  border-color: color-mix(in srgb, var(--badge-color) 40%, transparent);
-  color: var(--text-primary);
-}
-
-.badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-/* ===== CTAs ===== */
-.hero-ctas {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 32px;
-}
-
-/* ===== TERMINAL ===== */
-.hero-terminal {
-  max-width: 480px;
-}
-
-/* ===== PORTRAIT ===== */
-.portrait-container {
-  position: relative;
-  width: 380px;
-  height: 480px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: flex-end;
+  color: var(--ink);
 }
 
-.orbital-ring {
+/* ---- background blobs ---- */
+.bg-blobs {
   position: absolute;
-  border-radius: 50%;
-  border: 1px solid transparent;
+  inset: 0;
   pointer-events: none;
 }
 
-.ring-1 {
-  width: 380px;
-  height: 380px;
-  border-color: rgba(56, 189, 248, 0.15);
-  border-top-color: rgba(56, 189, 248, 0.5);
-  animation: orbit-cw 12s linear infinite;
-}
-
-.ring-2 {
-  width: 310px;
-  height: 310px;
-  border-color: rgba(34, 211, 238, 0.1);
-  border-bottom-color: rgba(34, 211, 238, 0.4);
-  animation: orbit-ccw 9s linear infinite;
-}
-
-.ring-3 {
-  width: 250px;
-  height: 250px;
-  border-color: rgba(129, 140, 248, 0.08);
-  border-right-color: rgba(129, 140, 248, 0.35);
-  animation: orbit-cw 7s linear infinite;
-}
-
-.orbital-dot {
+.bg-blob {
   position: absolute;
-  top: -3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  box-shadow: 0 0 8px currentColor;
+  fill: var(--bone-2);
 }
 
-.dot-blue  { background: var(--blue-electric); color: var(--blue-electric); }
-.dot-cyan  { background: var(--cyan); color: var(--cyan); }
-.dot-violet { background: var(--violet); color: var(--violet); }
+.b1 { width: 46vw; left: -12vw; top: 8vh; }
+.b2 { width: 34vw; right: -8vw; top: 4vh; fill: var(--bone-3); opacity: 0.45; }
+.b3 { width: 28vw; right: 18vw; bottom: -10vh; }
 
-/* ===== PORTRAIT FRAME ===== */
-.portrait-frame {
-  position: relative;
-  z-index: 2;
-  width: 280px;
-  height: 340px;
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1.5px solid rgba(56, 189, 248, 0.25);
-  box-shadow: 0 0 40px rgba(56, 189, 248, 0.12), 0 20px 60px rgba(0, 0, 0, 0.5);
-  background: var(--bg-mid);
-}
-
-.portrait-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
-}
-
-/* ===== FLOAT BADGES ===== */
-.float-badge {
+/* ---- masthead ---- */
+.mast {
   position: absolute;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 100px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: rgba(10, 22, 40, 0.9);
-  border: 1px solid var(--border-hover);
-  color: var(--text-primary);
-  backdrop-filter: blur(12px);
-  white-space: nowrap;
-  animation: float 5s ease-in-out infinite;
-}
-
-.float-badge-tl {
-  top: 40px;
-  left: -20px;
-  animation-delay: 0s;
-}
-
-.float-badge-tr {
-  top: 30px;
-  right: -10px;
-  animation-delay: 1.5s;
-}
-
-.float-badge-br {
-  bottom: 60px;
-  right: -20px;
-  animation-delay: 0.8s;
-}
-
-.float-badge-icon {
-  font-size: 0.9rem;
-}
-
-/* ===== SCROLL INDICATOR ===== */
-.scroll-indicator {
-  position: absolute;
-  bottom: 32px;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  top: calc(var(--nav-h) + 6vh);
   display: flex;
   flex-direction: column;
+  padding: 0 var(--pad);
+  font-size: clamp(4.5rem, 13.5vw, 16rem);
+  line-height: 0.84;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mast-first { position: relative; z-index: 3; align-self: flex-start; font-weight: 400; letter-spacing: -0.03em; }
+.mast-last { position: relative; z-index: 1; align-self: flex-end; letter-spacing: -0.01em; }
+
+/* Desktop: neither word touches the head. The portrait is centred and H = min(92svh, 1100px)
+   tall (width 0.818H); the head spans 0.205 x width either side of centre (~0.17H).
+   "ABDUR" (Bodoni) is ~3.31em wide, "REHMAN" (Mona Sans 75%) ~2.92em. 24px gap + 8px scrollbar slack. */
+@media (min-width: 901px) {
+  .mast-first {
+    font-size: min(1em, calc((50vw - 0.17 * min(92svh, 1100px) - var(--pad) - 32px) / 3.31));
+  }
+  .mast-last {
+    font-size: min(1em, calc((50vw - 0.17 * min(92svh, 1100px) - var(--pad) - 32px) / 2.92));
+  }
+}
+
+.ch-wrap {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+  vertical-align: bottom;
+}
+
+.ch { display: inline-block; }
+
+/* ---- portrait ---- */
+.hero-portrait {
+  position: relative;
+  z-index: 2;
+  height: min(92svh, 1100px);
+  flex-shrink: 0;
+}
+
+/* ---- meta ---- */
+.hero-meta {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 28px;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.ticket {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  opacity: 0.4;
+  gap: 10px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--bone);
+  border-radius: 10px;
+  position: relative;
+  /* ticket perforation */
+  -webkit-mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat;
 }
 
-.scroll-line {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(180deg, var(--blue-electric), transparent);
-  animation: float 2s ease-in-out infinite;
+.ticket-v { font-size: 1.25rem; color: var(--orange); }
+.ticket-sep { color: var(--bone-soft); }
+
+.tagline {
+  text-align: right;
+  max-width: 18em;
 }
 
-.scroll-indicator span {
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
-  color: var(--text-muted);
-  text-transform: uppercase;
-}
-
-/* ===== RESPONSIVE ===== */
 @media (max-width: 900px) {
-  .hero-container {
-    grid-template-columns: 1fr;
-    gap: 48px;
-    padding-top: 20px;
+  .mast {
+    top: calc(var(--nav-h) + 3vh);
+    font-size: clamp(4rem, 22vw, 9rem);
   }
 
-  .hero-portrait-wrap {
-    order: -1;
-    transform: translateX(0);
-  }
+  .hero-portrait { height: min(66svh, 150vw); }
 
-  .portrait-container {
-    width: 300px;
-    height: 380px;
-  }
-
-  .portrait-frame {
-    width: 220px;
-    height: 270px;
-  }
-
-  .ring-1 { width: 300px; height: 300px; }
-  .ring-2 { width: 240px; height: 240px; }
-  .ring-3 { width: 190px; height: 190px; }
-
-  .float-badge {
-    display: none;
-  }
-
-  .hero-terminal {
-    max-width: 100%;
-  }
-}
-
-@media (max-width: 480px) {
-  .hero-section {
-    padding-top: 120px;
-  }
-
-  .hero-ctas {
+  .hero-meta {
     flex-direction: column;
+    align-items: flex-start;
+    bottom: 18px;
   }
 
-  .hero-ctas .btn {
-    justify-content: center;
-    text-align: center;
+  .tagline {
+    text-align: left;
+    background: var(--bone);
+    padding: 6px 10px;
+    border-radius: 6px;
   }
+
+  .ticket { padding: 10px 16px; }
+  .ticket-v { font-size: 1.05rem; }
 }
 </style>
