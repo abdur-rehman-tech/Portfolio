@@ -27,7 +27,7 @@ npm run generate   # static site in .output/public
 | File | Used for |
 | --- | --- |
 | `public/assets/hero-clean.png` / `.webp` | Hero portrait (1086 x 1328, transparent) and the Message card |
-| `public/assets/hero-helmet.png` / `.webp` | Hero cursor reveal layer, same 1086 x 1328 canvas. **Not committed**: the current file comes from an unlicensed stock image. Drop a licensed one in under this name. |
+| `app/assets/hero/hero-helmet.png` / `.webp` | Optional hero cursor reveal layer, same 1086 x 1328 canvas. **Not committed** (git-ignored): the current file comes from an unlicensed stock image. Without it the hero shows the clean portrait only. To ship a licensed helmet, add it here and remove the ignore line from `.gitignore`. |
 | `public/assets/me-clean.webp`, `me-clean-tint.webp` | Field Notes and At Work side crops |
 | `public/assets/og.jpg` | Open Graph / Twitter image (1200 x 630) |
 | `public/images/photo-*.webp` / `.jpg` | Field Notes photos (800 px wide, JPG fallback) |

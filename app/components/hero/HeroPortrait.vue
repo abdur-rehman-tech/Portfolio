@@ -10,9 +10,19 @@
  * Fine pointer: circle follows the mouse, grows in on enter, shrinks out on leave.
  * Touch / no hover: circle drifts slowly left and right across the face.
  * prefers-reduced-motion: clean photo only.
+ *
+ * The helmet images are optional and not committed (unlicensed source). They live in
+ * app/assets/hero/ and are picked up with import.meta.glob, so a checkout without them
+ * still builds: the helmet layer is simply not rendered and no listeners are attached.
  */
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { PORTRAIT } from '~/data/site'
+
+// Optional helmet layer: {} when the files are absent, so nothing is imported or requested.
+const helmetFiles = import.meta.glob<string>('~/assets/hero/hero-helmet.*', { eager: true, query: '?url', import: 'default' })
+const pick = (ext: string) => Object.entries(helmetFiles).find(([path]) => path.endsWith(`.${ext}`))?.[1]
+const helmet = { webp: pick('webp'), fallback: pick('png') ?? pick('jpg') ?? pick('webp') }
+const hasHelmet = !!helmet.fallback
 
 const RADIUS = 230      // CSS px, visible circle radius at rest
 const FOLLOW = 0.12     // lerp factor per 60fps frame
@@ -85,7 +95,7 @@ function onLeave(e: PointerEvent) {
 }
 
 onMounted(() => {
-  if (!wrap.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (!hasHelmet || !wrap.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   agent.value?.classList.add('on')
   auto = !window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
@@ -124,10 +134,10 @@ onBeforeUnmount(() => {
     </picture>
 
     <!-- Robot helmet: same canvas, hidden except inside the cursor circle -->
-    <picture ref="agent" class="agent" aria-hidden="true">
-      <source srcset="/assets/hero-helmet.webp" type="image/webp">
+    <picture v-if="hasHelmet" ref="agent" class="agent" aria-hidden="true">
+      <source v-if="helmet.webp" :srcset="helmet.webp" type="image/webp">
       <img
-        src="/assets/hero-helmet.png"
+        :src="helmet.fallback"
         alt=""
         aria-hidden="true"
         :width="PORTRAIT.w"
