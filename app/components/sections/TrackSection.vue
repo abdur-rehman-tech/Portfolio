@@ -58,7 +58,7 @@ useScrollFx(root, (mm, el) => {
         </article>
 
         <footer class="outro">
-          <p class="t-serif outro-text">Now: Suricata and Zeek across 8 servers, CI/CD for production SaaS platforms, on-prem to cloud migrations, and ARTechOps.</p>
+          <p class="t-serif outro-text">Now: DevSecOps Engineer at AIIT Solutions, founder of ARTechOps, and still finishing my IT degree at Air University.</p>
           <SignatureDraw class="outro-sig" mode="enter" :stroke="20" />
         </footer>
       </div>

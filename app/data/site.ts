@@ -53,7 +53,7 @@ export const BUILDS: Build[] = [
   },
   {
     title: 'Observability stack',
-    description: 'Dashboards, logs and network detection in one place: Grafana fed by Loki and Promtail, with Suricata and Zeek alerts.',
+    description: 'Grafana dashboards on top of Loki and Promtail logs, with Suricata and Zeek alerts next to them.',
     tags: ['Grafana', 'Loki', 'Promtail', 'Suricata', 'Zeek'],
   },
   {
@@ -79,26 +79,26 @@ export const CHAPTERS: Chapter[] = [
   {
     num: '01',
     kicker: 'First server',
-    title: 'The terminal becomes home',
-    body: 'Linux server administration and on-premises setup: users, services, firewalls and backups, one SSH session at a time.',
+    title: 'Learning Linux',
+    body: 'I started with on-premises Linux servers: users, services, firewalls and backups, mostly over SSH.',
   },
   {
     num: '02',
     kicker: 'First pipeline',
     title: 'Push, build, deploy',
-    body: 'SPS Inc, 2025. Jenkins, Docker and Kubernetes wired into a CI/CD pipeline that ships on every push.',
+    body: 'At SPS Inc in 2025 I wired Jenkins, Docker and Kubernetes into a CI/CD pipeline that deployed on every push.',
   },
   {
     num: '03',
-    kicker: 'First incident',
+    kicker: 'First security setup',
     title: 'A network nobody was watching',
-    body: 'AIIT Solutions, 2026. An internal VPC with no intrusion detection. Suricata and Zeek went in across 8 servers and the anomalies became visible.',
+    body: 'When I joined AIIT Solutions in 2026, the internal VPC had no intrusion detection. I put Suricata and Zeek on 8 servers so we could see unusual traffic.',
   },
   {
     num: '04',
     kicker: 'ARTechOps founded',
-    title: 'Infrastructure, delivered remotely',
-    body: 'An IT infrastructure and DevOps consultancy: servers, networks, CI/CD and security for teams that need it done properly.',
+    title: 'My own consultancy',
+    body: 'I founded ARTechOps to take on servers, networks, CI/CD and security work for other teams. All of it is remote.',
   },
 ]
 

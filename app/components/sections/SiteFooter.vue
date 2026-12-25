@@ -22,9 +22,9 @@ const follow = [
 
       <div class="top">
         <h2 id="foot-title" class="title">
-          <span class="t-sans">Always</span>
-          <span class="t-serif accent">shipping</span>
-          <span class="t-sans">securely.</span>
+          <span class="t-sans">Let's</span>
+          <span class="t-serif accent">talk</span>
+          <span class="t-sans">servers.</span>
         </h2>
         <SignatureDraw class="foot-sig" mode="enter" :stroke="20" />
       </div>
