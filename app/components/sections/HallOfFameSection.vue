@@ -23,11 +23,11 @@ useScrollFx(root, (mm, el) => {
       <header class="head">
         <h2 id="hof-title" class="title" data-reveal>
           <span class="t-sans">Experience</span>
-          <span class="t-serif accent">Hall of Fame</span>
+          <span class="t-serif accent">So Far</span>
         </h2>
         <p class="intro" data-reveal>
-          From an internship wiring Jenkins into Kubernetes to securing production networks and pipelines.
-          Every role below added a layer: automation, orchestration, then security.
+          I started as an intern wiring Jenkins into Kubernetes.
+          Now I look after production networks and pipelines.
         </p>
       </header>
 

@@ -51,7 +51,7 @@ useScrollFx(root, (mm, el) => {
           <span class="t-serif">Founder of</span>
           <span class="t-sans">ARTechOps</span>
         </h2>
-        <p class="pitch" data-reveal>IT infrastructure and DevOps consultancy, delivered remotely.</p>
+        <p class="pitch" data-reveal>My DevOps and IT infrastructure consultancy. We work remotely.</p>
         <a :href="LINKS.site" target="_blank" rel="noopener noreferrer" class="btn-pill cta" data-reveal>
           Visit artechops.com
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>

@@ -86,7 +86,7 @@ useScrollFx(root, (mm, el) => {
             </picture>
             <PlaceholderVisual v-else-if="c.kind === 'visual' && c.visual" :kind="c.visual" />
             <blockquote v-else-if="c.kind === 'quote'" class="quote">
-              <p class="t-serif">“Suricata and Zeek on 8 servers turned a VPC nobody was watching into one I can read.”</p>
+              <p class="t-serif">“Nobody was watching that VPC. Now Suricata and Zeek run on 8 servers and I can read the traffic.”</p>
               <SignatureDraw class="quote-sig" mode="enter" :stroke="20" />
             </blockquote>
             <div v-else class="todo t-label">

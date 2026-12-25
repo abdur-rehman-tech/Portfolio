@@ -37,7 +37,7 @@ useScrollFx(root, (mm, el) => {
           <span class="t-sans">Work</span>
           <span class="live t-serif" aria-hidden="true">Live</span>
         </h2>
-        <p class="desc">DevSecOps at AIIT Solutions: secure pipelines, hardened containers and monitored networks.</p>
+        <p class="desc">At AIIT Solutions I run CI/CD pipelines, sign container images and watch for intrusions.</p>
         <a href="#experience" class="btn-square" aria-label="See my experience" data-cursor="View">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
@@ -48,7 +48,7 @@ useScrollFx(root, (mm, el) => {
           <span class="t-serif">After</span>
           <span class="t-sans">Hours</span>
         </h2>
-        <p class="desc">ARTechOps clients, homelab builds and open repositories on GitHub.</p>
+        <p class="desc">ARTechOps, my homelab, and public repos on GitHub.</p>
         <a :href="LINKS.github" target="_blank" rel="noopener noreferrer" class="btn-square" aria-label="Open my GitHub" data-cursor="Code">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>

@@ -65,9 +65,9 @@ useScrollFx(root, (mm, el) => {
     <div class="hero-meta">
       <p class="ticket">
         <span class="ticket-k t-label">Now at</span>
-        <span class="ticket-sep" aria-hidden="true">—</span>
+        <span class="ticket-sep" aria-hidden="true">·</span>
         <span class="ticket-v t-sans">AIIT Solutions</span>
-        <span class="ticket-sep" aria-hidden="true">—</span>
+        <span class="ticket-sep" aria-hidden="true">·</span>
         <span class="ticket-k t-label">Islamabad</span>
       </p>
       <p class="tagline t-label">DevSecOps Engineer · Founder, ARTechOps</p>
